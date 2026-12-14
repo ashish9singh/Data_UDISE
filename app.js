@@ -232,9 +232,9 @@ function diffBox(id, a, b) {
     el.querySelector('b').textContent = '—';
     return;
   }
-  const d = x - y;
+  const d = Math.abs(x - y);
   el.className = 'stat ' + (d ? 'bad' : 'good');
-  el.querySelector('b').textContent = d > 0 ? '+' + d : d;
+  el.querySelector('b').textContent = d;
 }
 
 function renderSchool() {
