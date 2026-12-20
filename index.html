@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="School Portal">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>School Data Verification</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="busy" hidden></div>
+<div id="offline" hidden>You are offline – changes cannot be saved.</div>
+
+<header id="top" hidden>
+  <b class="title">🏫 School Portal-Patna</b>
+  <span id="who" class="badge"></span>
+  <button id="refresh" class="ghost" aria-label="Refresh" title="Sync latest data">⟳</button>
+  <button id="logout" class="ghost">Logout</button>
+  <nav>
+    <button id="navT" class="on">📋 Review</button>
+    <button id="navA">⚙️ Manage Data</button>
+  </nav>
+</header>
+
+<main id="vLogin" class="narrow card">
+  <h1>🏫 School Data Verification-Patna</h1>
+  <p class="muted">Login to continue</p>
+  <div class="tabs">
+    <button data-r="teacher" class="on">Teacher</button>
+    <button data-r="admin">Admin</button>
+  </div>
+  <form id="loginForm" autocomplete="on">
+    <div class="pwrow">
+      <input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" autofocus>
+      <button type="button" id="showPw" class="ghost">Show</button>
+    </div>
+    <button id="loginBtn" type="submit" class="primary full">Login</button>
+  </form>
+  <p id="loginErr" class="err"></p>
+</main>
+
+<main id="vTeacher" hidden>
+  <details id="filt" class="card slim" open>
+    <summary><span id="filtSum">Filters</span></summary>
+    <div class="filters">
+      <label>Block<select id="fBlock"></select></label>
+      <label>Status
+        <select id="fStatus">
+          <option value="">All</option>
+          <option value="p">Remark pending</option>
+          <option value="d">Remark done</option>
+          <option value="m">Has mismatch</option>
+        </select>
+      </label>
+      <label class="w">Jump to school<select id="fJump"></select></label>
+    </div>
+  </details>
+  <div class="card slim">
+    <div class="progbar"><i id="progI"></i></div>
+    <small id="progT" class="muted"></small>
+  </div>
+  <p id="empty" class="card muted" hidden>No schools match this filter.</p>
+  <section id="school" class="card" hidden>
+    <div class="row between">
+      <span class="muted" id="counter"></span>
+      <span id="doneBadge" class="badge ok" hidden></span>
+    </div>
+    <h2 id="sName"></h2>
+    <p class="meta" id="sMeta"></p>
+    <p class="meta hm" id="sHm"></p>
+    <div class="actions">
+      <a id="callBtn" class="btn call">📞 Call</a>
+      <a id="waBtn" class="btn wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+    </div>
+    <div class="grid">
+      <div class="stat"><small>Teachers · UDISE</small><b id="tU"></b></div>
+      <div class="stat"><small>Teachers · eShiksha</small><b id="tE"></b></div>
+      <div class="stat" id="tD"><small>Teacher diff.</small><b></b></div>
+      <div class="stat"><small>Students 25-26</small><b id="s2526"></b></div>
+      <div class="stat"><small>Students 26-27</small><b id="s2627"></b></div>
+      <div class="stat" id="sD"><small>Student diff.</small><b></b></div>
+    </div>
+    <label class="blk">Your remark</label>
+    <div id="chips" class="chips"></div>
+    <textarea id="remark" rows="4" maxlength="2000" placeholder="Write your remark here…"></textarea>
+    <div class="right"><small id="cnt" class="muted">0 / 2000</small></div>
+    <p id="tErr" class="err"></p>
+    <p class="muted tip">Tip: SWIPE LEFT / RGHT TO CHANGE SCHOOL<br> Developed by Ashish Kr Singh,<br> For Tech Support- 7319677910</p>
+  </section>
+  <nav id="bar" hidden>
+    <button id="prev">← Prev</button>
+    <button id="submit" class="primary">✓ Submit</button>
+    <button id="next">Next →</button>
+  </nav>
+</main>
+
+<main id="vAdmin" hidden>
+  <nav id="aTabs" class="atabs" role="tablist">
+    <button data-t="g" class="on">📊 Graphical report</button>
+    <button data-t="n">🔢 Numeric report</button>
+    <button data-t="u">📤 Template / Upload</button>
+    <button data-t="m">➕ School &amp; Messages</button>
+  </nav>
+
+  <!-- TAB 1: GRAPHICAL REPORT -->
+  <div id="tG" class="atab">
+    <section class="card" id="dash">
+      <div class="row between">
+        <h2>📊 Graphical report</h2>
+        <div class="row noprint">
+          <button id="dashXlsx" class="primary">⬇ Excel</button>
+          <button id="dashCsv">⬇ CSV</button>
+          <button id="dashPrint">🖨 Print / PDF</button>
+        </div>
+      </div>
+      <div id="stats" class="grid5"></div>
+      <div class="progbar big"><i id="allProg"></i></div>
+      <small id="allProgT" class="muted"></small>
+      <div class="row dsort noprint">
+        <label>Sort blocks in all charts
+          <select id="dSort">
+            <option value="pend">Most pending first</option>
+            <option value="pct">Least % done first</option>
+            <option value="pcth">Highest % done first</option>
+            <option value="az">Block A–Z</option>
+            <option value="mis">Most mismatches</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <div class="cgrid">
+      <section class="card cbox"><h3>Remark completion</h3>
+        <div class="donutbox"><div class="donut" id="dn1"><span><b></b><small></small></span></div><ul class="legend" id="lg1"></ul></div>
+      </section>
+      <section class="card cbox"><h3>Data mismatch (schools)</h3>
+        <div class="donutbox"><div class="donut" id="dn2"><span><b></b><small></small></span></div><ul class="legend" id="lg2"></ul></div>
+      </section>
+      <section class="card cbox"><h3>Blocks by progress</h3>
+        <div id="chBand" class="vcols"></div>
+        <small class="muted">Number of blocks in each completion range</small>
+      </section>
+    </div>
+
+    <section class="card cbox"><h3>Done vs pending – by block</h3>
+      <div class="legend inline"><span><i class="g"></i>Done</span><span><i class="a"></i>Pending</span></div>
+      <div id="chStack" class="hbars"></div>
+      <small class="muted">Tap a bar to see that block's pending schools.</small>
+    </section>
+    <section class="card cbox"><h3>Completion % – by block</h3>
+      <div class="legend inline"><span><i class="g"></i>75%+</span><span><i class="a"></i>40–74%</span><span><i class="r"></i>Below 40%</span></div>
+      <div id="chPct" class="hbars"></div>
+    </section>
+    <section class="card cbox"><h3>Mismatches – by block</h3>
+      <div class="legend inline"><span><i class="r"></i>Teacher</span><span><i class="v"></i>Student</span></div>
+      <div id="chMis" class="hbars"></div>
+    </section>
+    <div class="cgrid two">
+      <section class="card cbox"><h3>Top 10 schools – teacher difference</h3><div id="chTopT" class="hbars"></div></section>
+      <section class="card cbox"><h3>Top 10 schools – student difference</h3><div id="chTopS" class="hbars"></div></section>
+    </div>
+
+    <section class="card">
+      <h3>Block cards</h3>
+      <div id="blkCards" class="bcards"></div>
+    </section>
+  </div>
+
+  <!-- TAB 2: NUMERIC REPORT -->
+  <div id="tN" class="atab" hidden>
+    <section class="card">
+      <div class="row between">
+        <h2>🔢 Block-wise numeric report</h2>
+        <div class="row">
+          <button id="numXlsx" class="primary">⬇ Excel</button>
+          <button id="numCsv">⬇ CSV</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead id="blkHead"></thead>
+          <tbody id="blkBody"></tbody>
+        </table>
+      </div>
+      <small class="muted">Tap a column heading to sort.</small>
+    </section>
+  <section class="card">
+    <div class="row between">
+      <h2>Schools</h2>
+      <div class="row">
+        <button id="addBtn" class="primary">+ Add</button>
+        <button id="exportXlsx">Export Excel</button>
+        <button id="exportBtn">Export CSV</button>
+      </div>
+    </div>
+    <div class="row filt2">
+      <input id="aSearch" type="search" placeholder="Search school / UDISE / HM…">
+      <select id="aBlock"></select>
+      <select id="aStatus">
+        <option value="">All status</option>
+        <option value="p">Remark pending</option>
+        <option value="d">Remark done</option>
+        <option value="m">Has mismatch</option>
+      </select>
+      <select id="aSort">
+        <option value="">Sort: sheet order</option>
+        <option value="school">School A–Z</option>
+        <option value="block">Block</option>
+        <option value="tdiff">Teacher diff. (high)</option>
+        <option value="sdiff">Student diff. (high)</option>
+      </select>
+    </div>
+    <div class="scroll tbl">
+      <table>
+        <thead id="aHead">
+          <tr>
+            <th data-s="udise">UDISE ↕</th>
+            <th data-s="school">School ↕</th>
+            <th data-s="block">Block ↕</th>
+            <th data-s="hm">HM ↕</th>
+            <th data-s="phone">Phone</th>
+            <th data-s="tU">Tchr U/E ↕</th>
+            <th data-s="s2526">Stu 25-26/26-27 ↕</th>
+            <th data-s="remark">Remark ↕</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="aBody"></tbody>
+      </table>
+    </div>
+    <div id="aCards"></div>
+    <div class="row between">
+      <p class="muted" id="aCount"></p>
+      <button id="aMoreBtn" hidden>Load more…</button>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- TAB 3: TEMPLATE / UPLOAD -->
+  <div id="tU" class="atab" hidden>
+  <section class="card">
+    <h2>Upload Excel / CSV to sync</h2>
+    <p class="muted">Matches schools by UDISE code (or school name). Existing schools are updated, new ones added. Empty cells are ignored; remarks are kept. Sample rows in the template are skipped automatically.</p>
+    <div class="row">
+      <button id="tplXlsx" class="primary">⬇ Download Excel template</button>
+      <button id="tplBtn">CSV template</button>
+    </div>
+    <div class="row">
+      <input type="file" id="csv" accept=".xlsx,.xls,.csv">
+      <button id="syncBtn" class="primary" disabled>Sync to Google Sheet</button>
+    </div>
+    <div id="csvInfo" class="muted"></div>
+  </section>
+  </div>
+
+  <!-- TAB 4: ADD SCHOOL + MESSAGE TEMPLATES -->
+  <div id="tM" class="atab" hidden>
+    <section class="card">
+      <h2>➕ Add individual school</h2>
+      <form id="addForm" autocomplete="off">
+        <div id="addFields"></div>
+        <div class="row">
+          <button class="primary" id="addSave" type="submit">+ Add school</button>
+          <button type="reset">Clear</button>
+        </div>
+        <p id="addErr" class="err"></p>
+      </form>
+    </section>
+  <!-- Hindi WhatsApp Message Composer -->
+  <section class="card">
+    <details id="waComposer" open>
+      <summary>💬 WhatsApp संदेश तैयार करें (Hindi Message Composer)</summary>
+      <p class="muted" style="margin-top:8px">नीचे दिए गए टेम्पलेट को संपादित करें। यह संदेश एडमिन और टीचर दोनों के WhatsApp बटन पर स्वतः लागू होगा:</p>
+      <div id="waVars" class="chips" title="Click to insert placeholder"></div>
+      <textarea id="waTpl" rows="4" lang="hi" placeholder="यहाँ हिंदी में WhatsApp संदेश लिखें..."></textarea>
+      <div class="row between">
+        <div class="row" style="margin:0">
+          <button type="button" id="waSaveTpl" class="primary">✓ Save Template</button>
+          <button type="button" id="waResetTpl">↺ Default Hindi</button>
+        </div>
+        <small id="waSavedTag" class="badge ok" hidden>Saved</small>
+      </div>
+      <div class="wa-prev-box">
+        <small class="muted"><b>Live Preview (Sample School):</b></small>
+        <p id="waPreview" lang="hi"></p>
+      </div>
+    </details>
+  </section>
+
+  <!-- Flash message for teachers -->
+  <section class="card">
+    <details id="flashAdmin" open>
+      <summary>📢 Flash message for teachers</summary>
+      <p class="muted" style="margin-top:8px">This message appears in a pop-up every time a teacher logs in (they can close it).</p>
+      <label class="chk"><input type="checkbox" id="flOn"> Show on teacher login</label>
+      <label>Title (optional)<input id="flTitle" maxlength="100" placeholder="e.g. Important notice"></label>
+      <label>Message<textarea id="flText" rows="4" maxlength="1000" lang="hi" placeholder="Write the message for all teachers… (Hindi / English)"></textarea></label>
+      <div class="row between">
+        <div class="row" style="margin:0">
+          <button type="button" id="flSave" class="primary">✓ Publish</button>
+          <button type="button" id="flPrev">👁 Preview</button>
+          <button type="button" id="flOff">Turn off</button>
+        </div>
+        <small id="flInfo" class="muted"></small>
+      </div>
+    </details>
+  </section>
+
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h3 id="dTitle"></h3>
+    <div id="fields"></div>
+    <div class="row end">
+      <button type="button" id="dCancel">Cancel</button>
+      <button class="primary" id="dSave" type="submit">Save</button>
+    </div>
+    <p id="dErr" class="err"></p>
+  </form>
+</dialog>
+
+<dialog id="okDlg">
+  <div class="okbox">
+    <div class="tick">✓</div>
+    <h3>Your information has been submitted successfully</h3>
+    <div class="sheetbtns">
+      <button id="okNext" class="primary">Next school →</button>
+      <button id="okStay">Stay here</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="flashDlg" aria-labelledby="flTitleShow">
+  <div class="flashbox">
+    <div class="flhead"><span class="flico">📢</span><h3 id="flTitleShow">Notice</h3><button type="button" id="flX" class="ghost" aria-label="Close">✕</button></div>
+    <p id="flBody"></p>
+    <button id="flClose" class="primary full">Close</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
