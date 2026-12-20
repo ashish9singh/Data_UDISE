@@ -1,4 +1,4 @@
-const C = 'sp-v5',
+const C = 'sp-v6',
       A = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {

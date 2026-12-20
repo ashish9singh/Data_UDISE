@@ -795,7 +795,7 @@ const ATABS = ['g', 'n', 'u', 'm'];
 function setATab(t, scroll) {
   if (!ATABS.includes(t)) t = 'g';
   document.querySelectorAll('#aTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  ATABS.forEach(x => $('#t' + x.toUpperCase()).hidden = x !== t);
+  ATABS.forEach(x => $('#tab-' + x).hidden = x !== t);
   try { sessionStorage.aTab = t; } catch (_) {}
   if (scroll) scrollTo(0, 0);
 }
@@ -809,12 +809,12 @@ function viewPending(b) {
   renderAdmin();
   $('#aSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-$('#tG').onclick = e => {
+$('#tab-g').onclick = e => {
   const bp = e.target.closest('[data-bp]'), bx = e.target.closest('[data-bx]');
   if (bp) viewPending(bp.dataset.bp);
   else if (bx) exportBlockXlsx(bx.dataset.bx);
 };
-$('#tG').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.bp != null) viewPending(e.target.dataset.bp); };
+$('#tab-g').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.bp != null) viewPending(e.target.dataset.bp); };
 $('#dashPrint').onclick = () => print();
 
 /* Add individual school (inline form) */
